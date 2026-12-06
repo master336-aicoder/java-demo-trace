@@ -1,0 +1,125 @@
+enhanced class file: /tmp/bb/com.example.trace.demo.BusinessService.1796529232625.class
+=== ORIGINAL doOrder (source has NO tracing code) ===
+  public java.lang.String doOrder(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #7                  // Method doValidate:(Ljava/lang/String;)V
+       5: aload_0
+       6: aload_1
+       7: invokevirtual #13                 // Method doCharge:(Ljava/lang/String;)V
+      10: aload_0
+      11: aload_1
+      12: invokevirtual #16                 // Method doNotify:(Ljava/lang/String;)V
+      15: aload_1
+      16: invokedynamic #19,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      21: areturn
+
+=== ENHANCED doOrder (Advice inlined by Byte Buddy) ===
+  public java.lang.String doOrder(java.lang.String);
+    Code:
+       0: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+       3: astore_2
+       4: aload_2
+       5: ifnonnull     14
+       8: ldc2_w        #76                 // long -1l
+      11: goto          39
+      14: aload_2
+      15: ldc           #80                 // String doOrder
+      17: getstatic     #86                 // Field com/example/trace/core/SpanKind.INTERNAL:Lcom/example/trace/core/SpanKind;
+      20: invokevirtual #90                 // Method com/example/trace/core/Tracer.startSpan:(Ljava/lang/String;Lcom/example/trace/core/SpanKind;)Lcom/example/trace/core/Span;
+      23: astore_3
+      24: aload_3
+      25: ldc           #92                 // String instrumentation
+      27: ldc           #94                 // String byte-buddy-advice
+      29: invokevirtual #100                // Method com/example/trace/core/Span.setAttribute:(Ljava/lang/String;Ljava/lang/Object;)Lcom/example/trace/core/Span;
+      32: pop
+      33: invokestatic  #106                // Method java/lang/System.nanoTime:()J
+      36: goto          39
+      39: lstore_2
+      40: aload_0
+      41: astore        4
+      43: aload_1
+      44: astore        5
+      46: nop
+      47: aload         4
+      49: aload         5
+      51: invokevirtual #7                  // Method doValidate:(Ljava/lang/String;)V
+      54: aload         4
+      56: aload         5
+      58: invokevirtual #13                 // Method doCharge:(Ljava/lang/String;)V
+      61: aload         4
+      63: aload         5
+      65: invokevirtual #16                 // Method doNotify:(Ljava/lang/String;)V
+      68: aload         5
+      70: invokedynamic #19,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      75: goto          78
+      78: astore        4
+      80: aconst_null
+      81: astore        5
+      83: goto          91
+      86: astore        5
+      88: aconst_null
+      89: astore        4
+      91: lload_2
+      92: lconst_0
+      93: lcmp
+      94: ifge          100
+      97: goto          165
+     100: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+     103: astore        6
+     105: aload         6
+     107: ifnonnull     113
+     110: goto          165
+     113: aload         6
+     115: invokevirtual #112                // Method com/example/trace/core/Tracer.current:()Lcom/example/trace/core/Span;
+     118: astore        7
+     120: aload         7
+     122: ifnonnull     128
+     125: goto          165
+     128: aload         5
+     130: ifnull        157
+     133: aload         7
+     135: ldc           #114                // String ERROR
+     137: invokevirtual #118                // Method com/example/trace/core/Span.setStatus:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+     140: aload         5
+     142: invokevirtual #122                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     145: invokevirtual #128                // Method java/lang/Class.getSimpleName:()Ljava/lang/String;
+     148: invokedynamic #131,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     153: invokevirtual #134                // Method com/example/trace/core/Span.addEvent:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+     156: pop
+     157: aload         7
+     159: invokevirtual #137                // Method com/example/trace/core/Span.end:()V
+     162: goto          165
+     165: aload         5
+     167: ifnull        173
+     170: aload         5
+     172: athrow
+     173: aload         4
+     175: areturn
+    Exception table:
+       from    to  target type
+          47    78    86   Class java/lang/Throwable
+
+=== tracing calls found in enhanced bytecode ===
+       0: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+      20: invokevirtual #90                 // Method com/example/trace/core/Tracer.startSpan:(Ljava/lang/String;Lcom/example/trace/core/SpanKind;)Lcom/example/trace/core/Span;
+      29: invokevirtual #100                // Method com/example/trace/core/Span.setAttribute:(Ljava/lang/String;Ljava/lang/Object;)Lcom/example/trace/core/Span;
+     100: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+     153: invokevirtual #134                // Method com/example/trace/core/Span.addEvent:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+       0: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+      20: invokevirtual #90                 // Method com/example/trace/core/Tracer.startSpan:(Ljava/lang/String;Lcom/example/trace/core/SpanKind;)Lcom/example/trace/core/Span;
+      29: invokevirtual #100                // Method com/example/trace/core/Span.setAttribute:(Ljava/lang/String;Ljava/lang/Object;)Lcom/example/trace/core/Span;
+      73: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+     126: invokevirtual #134                // Method com/example/trace/core/Span.addEvent:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+       0: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+      20: invokevirtual #90                 // Method com/example/trace/core/Tracer.startSpan:(Ljava/lang/String;Lcom/example/trace/core/SpanKind;)Lcom/example/trace/core/Span;
+      29: invokevirtual #100                // Method com/example/trace/core/Span.setAttribute:(Ljava/lang/String;Ljava/lang/Object;)Lcom/example/trace/core/Span;
+      73: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+     126: invokevirtual #134                // Method com/example/trace/core/Span.addEvent:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+       0: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+      20: invokevirtual #90                 // Method com/example/trace/core/Tracer.startSpan:(Ljava/lang/String;Lcom/example/trace/core/SpanKind;)Lcom/example/trace/core/Span;
+      29: invokevirtual #100                // Method com/example/trace/core/Span.setAttribute:(Ljava/lang/String;Ljava/lang/Object;)Lcom/example/trace/core/Span;
+      73: invokestatic  #75                 // Method com/example/trace/core/GlobalTracer.get:()Lcom/example/trace/core/Tracer;
+     126: invokevirtual #134                // Method com/example/trace/core/Span.addEvent:(Ljava/lang/String;)Lcom/example/trace/core/Span;
+[exit_code=0]

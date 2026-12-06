@@ -1,0 +1,141 @@
+=== [0] Toolchain ===
+java version "21.0.2" 2024-01-16 LTS
+Java(TM) SE Runtime Environment (build 21.0.2+13-LTS-58)
+javac 21.0.2
+  classpath separator = ';'
+=== [1] Byte Buddy dependency (agent only) ===
+-rw-r--r-- 1 Administrator 197108 4.5M Dec  6 11:47 lib/byte-buddy-1.18.11.jar
+=== [2] javac: SDK core / propagation / async / export / demo (zero dependency) ===
+  compiled 23 source files
+=== [3] javac: javaagent (needs Byte Buddy) ===
+=== [4] Package a self-contained javaagent jar ===
+-rw-r--r-- 1 Administrator 197108 4.5M Dec  6 11:51 build/trace-agent.jar
+=== [5] TestRunner (self-contained assertions) ===
+========== A. Identity ==========
+  PASS  W3C trace id is 32 lowercase hex chars
+  PASS  W3C span id is 16 lowercase hex chars
+  PASS  SkyWalking id has 3 structured parts
+  PASS  sha256Hex16 produces a W3C-shaped id
+  PASS  generated id is not all zero
+========== B. SpanContext ==========
+  PASS  valid context
+  PASS  INVALID context rejected
+  PASS  withSampled is value-based
+  PASS  sampling flag participates in equality
+========== C. W3C propagator ==========
+  PASS  traceparent version 00
+  PASS  sampled -> flags 01
+  PASS  W3C round-trip
+  PASS  tracestate passthrough
+  PASS  header name is case-insensitive
+  PASS  malformed traceparent rejected
+========== D. B3 propagator ==========
+  PASS  B3 multi X-B3-TraceId
+  PASS  B3 multi parent id
+  PASS  b3 single has 3 fields without parent
+  PASS  B3 single round-trip (trace id + span id + sampling)
+  PASS  B3 has no tracestate: vendor state is lost (real product difference)
+  PASS  64-bit B3 id padded to 128 bits
+========== E. SkyWalking sw8 ==========
+  PASS  sw8 has 8 dash-separated fields
+  PASS  sw8 sample flag is 1
+  PASS  sw8 round-trip keeps segment id and span index
+  PASS  sw8 carries endpoint for topology
+  PASS  lossy bridge yields a valid W3C context
+========== F. Tracer / scope / sampling ==========
+  PASS  child parentSpanId == root spanId
+  PASS  child inherits traceId
+  PASS  current() is the child inside the scope
+  PASS  closing scope restores the parent
+  PASS  both spans exported
+  PASS  all spans ended
+  PASS  thread context is empty after root ends
+  PASS  child inherits head-based sampling decision
+  PASS  sampling decision stays consistent in a trace
+========== G. Async context ==========
+  PASS  executor task inherits parent on a different thread
+  PASS  pool cleanup did not corrupt the caller thread
+  PASS  async spans share one trace
+========== H. Exporters / wire formats ==========
+  PASS  NDJSON sink wrote the span name
+  PASS  NDJSON sink wrote the event
+  PASS  OTLP nests resource/scope/span
+  PASS  Zipkin is a flat span array
+  PASS  SkyWalking exports segments with integer span ids
+========== RESULT ==========
+  43/43 assertions passed
+=== ALL TESTS PASSED ===
+=== [6] ManualDemo (nested spans + async hand-off) ===
+[manual] SELECT order           trace=b46c63ff5ef87cb278b4d96c33df3a39 span=6fecba38e0b000da parent=0eb4fa2f841bbbd9 thread=main
+[manual] async.audit            trace=b46c63ff5ef87cb278b4d96c33df3a39 span=0af24c3dffccec4b parent=0eb4fa2f841bbbd9 thread=pool-1-thread-1
+[manual] root traceId   = b46c63ff5ef87cb278b4d96c33df3a39
+[manual] async traceId  = b46c63ff5ef87cb278b4d96c33df3a39
+[manual] context propagated = true
+[manual] POST /api/order        trace=b46c63ff5ef87cb278b4d96c33df3a39 span=0eb4fa2f841bbbd9 parent=- thread=main
+[manual] async parent is root = true, single trace = true, spanCount = 3
+=== MANUAL DEMO PASSED ===
+=== [7] PropagationDemo (W3C / B3 / sw8 + real cross-process TCP) ===
+=== 1. W3C Trace Context ===
+  traceparent = 00-e0bbd63c8eb07a8ce1f753cd442a4e00-8e24de7b587eb422-01
+  tracestate  = sw=order;vendor=a
+  PASS  W3C round-trip
+  PASS  tracestate passthrough
+  PASS  no header -> INVALID
+  PASS  all-zero ids rejected
+  PASS  future version with extra fields tolerated
+  PASS  trace-flags 00 when not sampled
+  PASS  extract keeps sampled=false
+=== 2. Zipkin B3 ===
+  B3 multi = {X-B3-ParentSpanId=93922ada32d8658e, X-B3-Sampled=1, X-B3-SpanId=8e24de7b587eb422, X-B3-TraceId=e0bbd63c8eb07a8ce1f753cd442a4e00}
+  PASS  B3 multi round-trip
+  PASS  B3 carries X-B3-ParentSpanId
+  b3       = e0bbd63c8eb07a8ce1f753cd442a4e00-8e24de7b587eb422-1
+  PASS  B3 single round-trip (trace id + span id + sampling)
+  PASS  B3 has no tracestate field, vendor state is dropped
+  PASS  64-bit B3 trace id left-padded to 128 bits
+  PASS  X-B3-Flags=d forces sampling
+=== 3. SkyWalking sw8 (TraceSegment model) ===
+  sw8 = 1-ODY2YmQzNTc2NWNhNDgyZjk4NjIyY2RhOTg1ZGM3YzEuMS4oMTc5NjUyOTEyMTQ5NiwxKQ==-ODY2YmQzNTc2NWNhNDgyZjk4NjIyY2RhOTg1ZGM3YzEuMS4oMTc5NjUyOTEyMTUzNSwyKQ==-3-b3JkZXItc2VydmljZQ==-b3JkZXItc2VydmljZUAxMC4wLjAuMQ==-UE9TVDovYXBpL29yZGVy-MTAuMC4wLjI6MzMwNg==
+  PASS  sw8 has exactly 8 fields
+  PASS  sw8 round-trip (segment + index)
+  lossy W3C bridge traceId = 62af7233e4ebc98a5fdbfe920029eca6
+  PASS  SkyWalking segment id can be bridged into a W3C-shaped context
+=== 4. Cross-process propagation over real TCP ===
+  client injects traceparent = 00-5ace3a733f720f56e89aceef99e4e998-a6af87466e22f826-01
+  server received headers = {Connection=close, Host=127.0.0.1, traceparent=00-5ace3a733f720f56e89aceef99e4e998-a6af87466e22f826-01}
+  PASS  server extracted a valid remote parent
+  server response = traceId=5ace3a733f720f56e89aceef99e4e998
+  PASS  exactly one span per process
+  client traceId = 5ace3a733f720f56e89aceef99e4e998
+  server traceId = 5ace3a733f720f56e89aceef99e4e998
+  PASS  same trace id across process boundary
+  PASS  server parentSpanId == client spanId
+=== PROPAGATION DEMO: 20/20 checks passed ===
+=== [8] ProductCompareDemo (OTLP / Zipkin v2 / SkyWalking segment) ===
+spans in trace = 2, single traceId = true
+--- OTLP/JSON (815 bytes) ---
+    {"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"trace-demo"}}]},"scopeSpans":[{"scope":{"name":"mini-tracer","version":"1.0"},"spans":[{"traceId":"297d9b2dea34e8d0ec078d3f8de6c7...
+--- Zipkin v2 JSON (550 bytes) ---
+    [{"traceId":"297d9b2dea34e8d0ec078d3f8de6c7d4","id":"5a5e725bbc55b105","parentId":"3ae72632076e9e9d","name":"SELECT t_order","timestamp":1796529122725000,"duration":96,"kind":"CLIENT","localEndpoint":{"serviceName":"trac...
+--- SkyWalking segment JSON (555 bytes) ---
+    [{"traceSegmentId":"cf69d66ed0074823bb885aa89c24d019.1.(1796529122741,1)","traceId":"cf69d66ed0074823bb885aa89c24d019.1.(1796529122773,2)","service":"trace-demo","serviceInstance":"trace-demo@pid7184","spans":[{"spanId":...
+format assertions = true
+=== PRODUCT FORMAT DEMO PASSED ===
+=== [9] AgentDemo (javaagent, zero tracing code in BusinessService) ===
+[agent] premain: enhancing com.example.trace.demo.BusinessService
+[agent] name=doValidate   trace=c9d258d9a3a2ae717b08df0da681f8fc parent=daf7e3eca18bfa95 16.573ms attrs={instrumentation=byte-buddy-advice}
+[agent] name=doCharge     trace=c9d258d9a3a2ae717b08df0da681f8fc parent=daf7e3eca18bfa95 31.528ms attrs={instrumentation=byte-buddy-advice}
+[agent] name=doNotify     trace=c9d258d9a3a2ae717b08df0da681f8fc parent=daf7e3eca18bfa95 35.770ms attrs={instrumentation=byte-buddy-advice}
+[agent] name=doOrder      trace=c9d258d9a3a2ae717b08df0da681f8fc parent=- 199.755ms attrs={instrumentation=byte-buddy-advice}
+[agent] business result = OK:A-1001
+[agent] instrumented=true sameTrace=true spanCount=4
+=== AGENT DEMO PASSED ===
+=== [10] Artifacts ===
+build/MANIFEST.MF
+build/formats/otlp.json
+build/formats/skywalking-segments.json
+build/formats/zipkin-v2.json
+build/sources.txt
+build/test-spans.ndjson
+build/trace-agent.jar
+========== ALL CHECKS PASSED ==========
